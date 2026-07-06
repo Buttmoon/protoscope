@@ -1,0 +1,9 @@
+services:
+  protoscope:
+    build:
+      context: .
+      dockerfile: Dockerfile.grpc
+    environment:
+      GRPC_ADDR: ":50051"
+    ports:
+      - "50051:50051" # binary gRPC, enabled only by this override

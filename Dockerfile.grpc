@@ -1,0 +1,26 @@
+FROM golang:1.23-bookworm AS build
+WORKDIR /src
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends protobuf-compiler ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY go.mod ./
+RUN go mod download
+RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.34.2 \
+    && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+
+COPY . .
+RUN protoc \
+    --go_out=. --go_opt=module=protoscope \
+    --go-grpc_out=. --go-grpc_opt=module=protoscope \
+    proto/protoscope.proto
+RUN CGO_ENABLED=0 GOOS=linux go build -tags grpc -ldflags='-s -w' -o /out/protoscope .
+
+FROM alpine:3.20
+RUN adduser -D -H appuser && mkdir -p /data && chown -R appuser:appuser /data
+USER appuser
+COPY --from=build /out/protoscope /usr/local/bin/protoscope
+EXPOSE 8080 1502 9000 9100/udp 1883 7070 50051
+VOLUME ["/data"]
+ENTRYPOINT ["/usr/local/bin/protoscope"]

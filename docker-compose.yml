@@ -1,0 +1,35 @@
+services:
+  protoscope:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: protoscope
+    restart: unless-stopped
+    environment:
+      WEB_ADDR: ":8080"
+      MODBUS_ADDR: ":1502"
+      TCP_SINK_ADDR: ":9000"
+      UDP_ADDR: ":9100"
+      MQTT_ADDR: ":1883"
+      RPC_ADDR: ":7070"
+      RING_SIZE: "10000"
+      STATE_FILE: "/data/registers.json"
+      UI_DEFAULT_LANG: "en"
+      # Modbus proxy mode: client/app -> ProtocolScope:1502 -> real Modbus device:502
+      # MODBUS_UPSTREAM: "192.168.1.50:502"
+      # HTTP proxy default upstream. Then use /proxy/path without ?target=...
+      # HTTP_UPSTREAM: "http://192.168.1.50:8080"
+    ports:
+      - "8085:8080"   # Web UI + API + HTTP sink/proxy + JSON-RPC + gRPC-like JSON
+      - "8899:1502"   # Modbus TCP mock/proxy
+      - "9020:9000"   # Raw TCP register/sink
+      - "9100:9100/udp" # UDP register/sink
+      - "1883:1883"   # Minimal MQTT broker/receiver
+      - "7070:7070"   # Go net/rpc over HTTP
+      # If you need the standard Modbus port externally, replace the 1502 mapping with:
+      # - "502:1502"
+    volumes:
+      - protoscope-data:/data
+
+volumes:
+  protoscope-data:

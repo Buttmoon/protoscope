@@ -1,0 +1,18 @@
+# binaries
+protoscope
+*.exe
+*.test
+
+# generated protobuf files
+proto/registerspb/
+
+# runtime state
+/data/
+*.log
+*.tmp
+registers.json
+
+# editor
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package protoscope.registers.v1;
+
+option go_package = "protoscope/proto/registerspb";
+
+service RegisterService {
+  rpc Set(RegisterWriteRequest) returns (RegisterReply);
+  rpc Get(RegisterReadRequest) returns (RegisterReply);
+  rpc SetMany(RegisterWriteRequest) returns (RegisterReply);
+  rpc Snapshot(SnapshotRequest) returns (SnapshotReply);
+}
+
+message RegisterWriteRequest {
+  string type = 1;      // holding, input, coil, discrete
+  uint32 addr = 2;
+  uint32 value = 3;
+  repeated uint32 values = 4;
+  string source = 5;
+}
+
+message RegisterReadRequest {
+  string type = 1;
+  uint32 addr = 2;
+  uint32 qty = 3;
+}
+
+message RegisterReply {
+  bool ok = 1;
+  string type = 2;
+  uint32 addr = 3;
+  repeated uint32 values = 4;
+  string error = 5;
+}
+
+message SnapshotRequest {}
+
+message RegisterCell {
+  uint32 value = 1;
+  string updated_at = 2;
+  string updated_by = 3;
+}
+
+message SnapshotReply {
+  bool ok = 1;
+  map<string, RegisterCell> holding = 2;
+  map<string, RegisterCell> input = 3;
+  map<string, RegisterCell> coil = 4;
+  map<string, RegisterCell> discrete = 5;
+}
