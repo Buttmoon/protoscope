@@ -16,7 +16,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.26.x'
+          go-version: '1.26.12'
+          check-latest: true
       - name: Check changed Go source formatting
         run: test -z "$(gofmt -l registers.go registers_test.go)"
       - name: Verify dependency checksums

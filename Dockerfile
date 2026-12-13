@@ -1,4 +1,5 @@
 FROM golang:1.26-alpine AS build
+ENV GOTOOLCHAIN=go1.26.12
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY *.go ./

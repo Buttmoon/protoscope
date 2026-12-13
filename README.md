@@ -400,7 +400,7 @@ grpcurl -plaintext \
 
 ## Testing
 
-Run the default build and race-enabled tests with a current Go 1.26 patch release:
+Run the default build and race-enabled tests with Go 1.26.12 or later:
 
 ```bash
 go mod verify
