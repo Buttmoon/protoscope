@@ -36,4 +36,4 @@ volumes:
 
 ## Network security
 
-ProtocolScope is intended for internal development networks. Place it behind VPN, firewall rules, or reverse proxy authentication before exposing it outside a trusted network.
+The Compose mappings bind to 127.0.0.1. The host HTTP, Modbus and raw TCP ports are 8085, 8899 and 9020 respectively. Listeners inside the container use their configured internal ports. Keep the tool on a trusted test network and use synthetic traffic. The event store can retain request and response payloads.

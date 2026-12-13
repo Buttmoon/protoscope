@@ -57,14 +57,14 @@ docker compose up -d --build
 Open the UI:
 
 ```text
-http://localhost:8080
+http://localhost:8085
 ```
 
 Open with a specific language:
 
 ```text
-http://localhost:8080/?lang=ru
-http://localhost:8080/?lang=en
+http://localhost:8085/?lang=ru
+http://localhost:8085/?lang=en
 ```
 
 Default ports:
@@ -122,25 +122,25 @@ All protocols use the same memory. Example: write `holding[100] = 42` over MQTT 
 Write one value:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/registers?type=holding&addr=100&value=42'
+curl -X POST 'http://localhost:8085/api/registers?type=holding&addr=100&value=42'
 ```
 
 Write many values:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/registers?type=holding&addr=100&values=42,43,44'
+curl -X POST 'http://localhost:8085/api/registers?type=holding&addr=100&values=42,43,44'
 ```
 
 Read values:
 
 ```bash
-curl 'http://localhost:8080/api/registers?type=holding&addr=100&qty=3'
+curl 'http://localhost:8085/api/registers?type=holding&addr=100&qty=3'
 ```
 
 JSON write:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/registers' \
+curl -X POST 'http://localhost:8085/api/registers' \
   -H 'Content-Type: application/json' \
   -d '{"type":"holding","addr":100,"values":[42,43,44],"source":"manual-test"}'
 ```
@@ -148,14 +148,14 @@ curl -X POST 'http://localhost:8080/api/registers' \
 Snapshot:
 
 ```bash
-curl 'http://localhost:8080/api/registers'
+curl 'http://localhost:8085/api/registers'
 ```
 
 Health and config:
 
 ```bash
-curl 'http://localhost:8080/api/health'
-curl 'http://localhost:8080/api/config'
+curl 'http://localhost:8085/api/health'
+curl 'http://localhost:8085/api/config'
 ```
 
 ## Modbus TCP
@@ -164,7 +164,7 @@ Use any Modbus TCP client:
 
 ```text
 host: localhost
-port: 1502
+port: 8899
 unit id: 1
 function: 3 / Read Holding Registers
 address: 100
@@ -202,7 +202,7 @@ client/app -> ProtocolScope:1502 -> real Modbus device:502
 TCP:
 
 ```bash
-printf 'SET holding 100 55\nGET holding 100 1\n' | nc localhost 9000
+printf 'SET holding 100 55\nGET holding 100 1\n' | nc localhost 9020
 ```
 
 UDP:
@@ -227,7 +227,7 @@ Any other TCP/UDP payload is captured as raw data.
 Capture incoming HTTP requests:
 
 ```bash
-curl -X POST 'http://localhost:8080/sink/my-app?status=202&reply=accepted' \
+curl -X POST 'http://localhost:8085/sink/my-app?status=202&reply=accepted' \
   -H 'X-Debug: yes' \
   -d '{"payload":123}'
 ```
@@ -235,7 +235,7 @@ curl -X POST 'http://localhost:8080/sink/my-app?status=202&reply=accepted' \
 Send an outgoing HTTP request from ProtocolScope and capture request/response:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/http/send' \
+curl -X POST 'http://localhost:8085/api/http/send' \
   -H 'Content-Type: application/json' \
   -d '{"method":"POST","url":"http://127.0.0.1:8080/sink/outgoing","headers":{"Content-Type":"application/json"},"body":"{\"hello\":\"world\"}"}'
 ```
@@ -243,7 +243,7 @@ curl -X POST 'http://localhost:8080/api/http/send' \
 Proxy HTTP traffic:
 
 ```bash
-curl -X POST 'http://localhost:8080/proxy/api/test?target=http://127.0.0.1:8080/sink/upstream' \
+curl -X POST 'http://localhost:8085/proxy/api/test?target=http://127.0.0.1:8080/sink/upstream' \
   -H 'Content-Type: application/json' \
   -d '{"x":1}'
 ```
@@ -281,7 +281,7 @@ The topic and payload are logged in the Web UI. `set/write` topics also update t
 Endpoint:
 
 ```text
-ws://localhost:8080/ws
+ws://localhost:8085/ws
 ```
 
 Send the same commands as TCP:
@@ -298,13 +298,13 @@ HELP
 Endpoint: `POST /rpc`.
 
 ```bash
-curl -X POST 'http://localhost:8080/rpc' \
+curl -X POST 'http://localhost:8085/rpc' \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"register.set","params":{"type":"holding","addr":100,"value":77},"id":1}'
 ```
 
 ```bash
-curl -X POST 'http://localhost:8080/rpc' \
+curl -X POST 'http://localhost:8085/rpc' \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"register.get","params":{"type":"holding","addr":100,"qty":1},"id":2}'
 ```
@@ -314,13 +314,13 @@ curl -X POST 'http://localhost:8080/rpc' \
 Endpoint: `POST /xml` or `POST /soap`.
 
 ```bash
-curl -X POST 'http://localhost:8080/xml' \
+curl -X POST 'http://localhost:8085/xml' \
   -H 'Content-Type: application/xml' \
   -d '<SetRegister type="holding" addr="100" value="99"/>'
 ```
 
 ```bash
-curl -X POST 'http://localhost:8080/xml' \
+curl -X POST 'http://localhost:8085/xml' \
   -H 'Content-Type: application/xml' \
   -d '<GetRegister type="holding" addr="100" qty="1"/>'
 ```
@@ -330,13 +330,13 @@ curl -X POST 'http://localhost:8080/xml' \
 Endpoint: `POST /graphql`.
 
 ```bash
-curl -X POST 'http://localhost:8080/graphql' \
+curl -X POST 'http://localhost:8085/graphql' \
   -H 'Content-Type: application/json' \
   -d '{"query":"mutation { setRegister }","variables":{"type":"holding","addr":100,"value":88}}'
 ```
 
 ```bash
-curl -X POST 'http://localhost:8080/graphql' \
+curl -X POST 'http://localhost:8085/graphql' \
   -H 'Content-Type: application/json' \
   -d '{"query":"query { getRegister }","variables":{"type":"holding","addr":100,"qty":1}}'
 ```
@@ -354,7 +354,7 @@ POST /grpc/protoscope.registers.v1.RegisterService/Snapshot
 Example:
 
 ```bash
-curl -X POST 'http://localhost:8080/grpc/protoscope.registers.v1.RegisterService/Set' \
+curl -X POST 'http://localhost:8085/grpc/protoscope.registers.v1.RegisterService/Set' \
   -H 'Content-Type: application/json' \
   -d '{"type":"holding","addr":100,"value":42}'
 ```
@@ -398,9 +398,22 @@ grpcurl -plaintext \
 | `STATE_FILE` | empty | Register state JSON file path |
 | `UI_DEFAULT_LANG` | `en` | Default Web UI language: `en`, `ru`, `de`, `es`, `fr`, `pt`, `zh` |
 
+## Testing
+
+Run the default build and race-enabled tests with a current Go 1.26 patch release:
+
+```bash
+go mod verify
+go vet ./...
+go test -race ./...
+go build ./...
+```
+
+The tests cover register boundaries, persisted coil state, and concurrent access. The binary gRPC build additionally requires protobuf code generation.
+
 ## Safety note
 
-ProtocolScope is designed for development and internal test stands. Do not expose it directly to the public internet without authentication, TLS, network filtering, and rate limits.
+ProtocolScope is designed for local development and QA. The Compose files publish ports on the host loopback interface. The receivers and proxy endpoints do not authenticate clients, and event records can contain payloads. Use synthetic traffic in a trusted environment. A direct Go run uses the listen addresses in its configuration rather than the Compose port mappings.
 
 ## Roadmap
 

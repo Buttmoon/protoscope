@@ -20,14 +20,12 @@ services:
       # HTTP proxy default upstream. Then use /proxy/path without ?target=...
       # HTTP_UPSTREAM: "http://192.168.1.50:8080"
     ports:
-      - "8085:8080"   # Web UI + API + HTTP sink/proxy + JSON-RPC + gRPC-like JSON
-      - "8899:1502"   # Modbus TCP mock/proxy
-      - "9020:9000"   # Raw TCP register/sink
-      - "9100:9100/udp" # UDP register/sink
-      - "1883:1883"   # Minimal MQTT broker/receiver
-      - "7070:7070"   # Go net/rpc over HTTP
-      # If you need the standard Modbus port externally, replace the 1502 mapping with:
-      # - "502:1502"
+      - "127.0.0.1:8085:8080"   # Web UI, HTTP and JSON-RPC
+      - "127.0.0.1:8899:1502"   # Modbus TCP mock/proxy
+      - "127.0.0.1:9020:9000"   # Raw TCP register/sink
+      - "127.0.0.1:9100:9100/udp"
+      - "127.0.0.1:1883:1883"   # Minimal MQTT broker/receiver
+      - "127.0.0.1:7070:7070"   # Go net/rpc over HTTP
     volumes:
       - protoscope-data:/data
 

@@ -137,6 +137,9 @@ func (m *RegisterMemory) SetMany(kind string, addr uint16, values []uint16, sour
 	if len(values) == 0 {
 		return "", fmt.Errorf("empty values")
 	}
+	if len(values) > (1<<16)-int(addr) {
+		return "", fmt.Errorf("register range exceeds address space")
+	}
 	if source == "" {
 		source = "unknown"
 	}
@@ -164,6 +167,9 @@ func (m *RegisterMemory) SetMany(kind string, addr uint16, values []uint16, sour
 func (m *RegisterMemory) GetMany(kind string, addr uint16, qty uint16) (string, []uint16, error) {
 	if qty == 0 {
 		qty = 1
+	}
+	if int(qty) > (1<<16)-int(addr) {
+		return "", nil, fmt.Errorf("register range exceeds address space")
 	}
 	m.mu.RLock()
 	defer m.mu.RUnlock()

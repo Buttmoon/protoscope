@@ -6,4 +6,4 @@ services:
     environment:
       GRPC_ADDR: ":50051"
     ports:
-      - "50051:50051" # binary gRPC, enabled only by this override
+      - "127.0.0.1:50051:50051" # binary gRPC, enabled only by this override

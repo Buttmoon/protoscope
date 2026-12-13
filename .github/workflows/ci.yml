@@ -1,0 +1,31 @@
+name: Go checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26.x'
+      - name: Check changed Go source formatting
+        run: test -z "$(gofmt -l registers.go registers_test.go)"
+      - name: Verify dependency checksums
+        run: go mod verify
+      - name: Scan the default build for known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: Static analysis
+        run: go vet ./...
+      - name: Test with race detector
+        run: go test -race ./...
+      - name: Build default executable
+        run: go build ./...

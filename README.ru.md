@@ -40,14 +40,14 @@ docker compose up -d --build
 Открыть UI:
 
 ```text
-http://localhost:8080
+http://localhost:8085
 ```
 
 Открыть сразу на нужном языке:
 
 ```text
-http://localhost:8080/?lang=ru
-http://localhost:8080/?lang=en
+http://localhost:8085/?lang=ru
+http://localhost:8085/?lang=en
 ```
 
 Порты по умолчанию:
@@ -105,25 +105,25 @@ http://localhost:8080/?lang=en
 Записать одно значение:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/registers?type=holding&addr=100&value=42'
+curl -X POST 'http://localhost:8085/api/registers?type=holding&addr=100&value=42'
 ```
 
 Записать несколько значений:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/registers?type=holding&addr=100&values=42,43,44'
+curl -X POST 'http://localhost:8085/api/registers?type=holding&addr=100&values=42,43,44'
 ```
 
 Прочитать:
 
 ```bash
-curl 'http://localhost:8080/api/registers?type=holding&addr=100&qty=3'
+curl 'http://localhost:8085/api/registers?type=holding&addr=100&qty=3'
 ```
 
 Snapshot:
 
 ```bash
-curl 'http://localhost:8080/api/registers'
+curl 'http://localhost:8085/api/registers'
 ```
 
 ## Modbus TCP
@@ -132,7 +132,7 @@ curl 'http://localhost:8080/api/registers'
 
 ```text
 host: localhost
-port: 1502
+port: 8899
 unit id: 1
 function: 3 / Read Holding Registers
 address: 100
@@ -157,7 +157,7 @@ client/app -> ProtocolScope:1502 -> real Modbus device:502
 TCP:
 
 ```bash
-printf 'SET holding 100 55\nGET holding 100 1\n' | nc localhost 9000
+printf 'SET holding 100 55\nGET holding 100 1\n' | nc localhost 9020
 ```
 
 UDP:
@@ -180,7 +180,7 @@ HELP
 Входящий HTTP-запрос:
 
 ```bash
-curl -X POST 'http://localhost:8080/sink/my-app?status=202&reply=accepted' \
+curl -X POST 'http://localhost:8085/sink/my-app?status=202&reply=accepted' \
   -H 'X-Debug: yes' \
   -d '{"payload":123}'
 ```
@@ -188,7 +188,7 @@ curl -X POST 'http://localhost:8080/sink/my-app?status=202&reply=accepted' \
 Исходящий HTTP-запрос из ProtocolScope:
 
 ```bash
-curl -X POST 'http://localhost:8080/api/http/send' \
+curl -X POST 'http://localhost:8085/api/http/send' \
   -H 'Content-Type: application/json' \
   -d '{"method":"POST","url":"http://127.0.0.1:8080/sink/outgoing","headers":{"Content-Type":"application/json"},"body":"{\"hello\":\"world\"}"}'
 ```
@@ -196,7 +196,7 @@ curl -X POST 'http://localhost:8080/api/http/send' \
 HTTP proxy:
 
 ```bash
-curl -X POST 'http://localhost:8080/proxy/api/test?target=http://127.0.0.1:8080/sink/upstream' \
+curl -X POST 'http://localhost:8085/proxy/api/test?target=http://127.0.0.1:8080/sink/upstream' \
   -H 'Content-Type: application/json' \
   -d '{"x":1}'
 ```
@@ -228,7 +228,7 @@ protoscope/register/get/<type>/<addr>/<qty>
 Endpoint:
 
 ```text
-ws://localhost:8080/ws
+ws://localhost:8085/ws
 ```
 
 Команды такие же, как TCP:
@@ -243,7 +243,7 @@ HELP
 ## JSON-RPC
 
 ```bash
-curl -X POST 'http://localhost:8080/rpc' \
+curl -X POST 'http://localhost:8085/rpc' \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"register.set","params":{"type":"holding","addr":100,"value":77},"id":1}'
 ```
@@ -251,7 +251,7 @@ curl -X POST 'http://localhost:8080/rpc' \
 ## SOAP/XML
 
 ```bash
-curl -X POST 'http://localhost:8080/xml' \
+curl -X POST 'http://localhost:8085/xml' \
   -H 'Content-Type: application/xml' \
   -d '<SetRegister type="holding" addr="100" value="99"/>'
 ```
@@ -259,7 +259,7 @@ curl -X POST 'http://localhost:8080/xml' \
 ## GraphQL-like JSON
 
 ```bash
-curl -X POST 'http://localhost:8080/graphql' \
+curl -X POST 'http://localhost:8085/graphql' \
   -H 'Content-Type: application/json' \
   -d '{"query":"mutation { setRegister }","variables":{"type":"holding","addr":100,"value":88}}'
 ```
